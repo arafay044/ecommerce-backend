@@ -1,26 +1,26 @@
 import pkg from "pg";
-const { Client } = pkg;
+const { Pool } = pkg;
 import { config } from "dotenv";
 
 config();
 
-const database = new Client({
+const database = new Pool({
     user: process.env.DB_USER,
     host: process.env.DB_HOST,
     database: process.env.DB_NAME,
     password: process.env.DB_PASSWORD,
     port: process.env.DB_PORT,
     ssl: {
-        required: true,
+        rejectUnauthorized: false
     }
 });
 
-try {
-    await database.connect();
-    console.log(`Connected to the database successfully!`);
-} catch (error) {
-    console.error(`Database connection falied, ${error}`);
-    process.exit(1);
-}
+database.on('connect', () => {
+    console.log('✅ Connected to the database successfully!');
+});
+
+database.on('error', (err) => {
+    console.error('❌ Database connection failed:', err.message);
+});
 
 export default database;
